@@ -1,0 +1,209 @@
+.host {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  width: 100%;
+  touch-action: pan-y;
+  overflow: hidden;
+  transition: color 1s cubic-bezier(0.76, 0, 0.24, 1);
+  user-select: none;
+}
+
+.fillLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.giantWordWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 31%;
+  display: grid;
+  transform: translateY(-50%);
+  justify-items: center;
+  padding: 0.28em 0;
+  font-size: clamp(3.6rem, 20vw, 17.5rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  clip-path: inset(0 -50vw);
+  pointer-events: none;
+}
+
+.giantWordLine {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.giantChar {
+  display: inline-block;
+}
+
+.cardSlot {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  width: 56vw;
+  transform: translate(-50%, -50%);
+  perspective: 1200px;
+}
+
+.cardInner {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  transform-style: preserve-3d;
+}
+
+.photoCard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.55);
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.bottomBar {
+  pointer-events: none;
+  position: absolute;
+  left: 5vw;
+  right: 5vw;
+  bottom: 5vh;
+  z-index: 10;
+}
+
+.bottomRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.copyCol {
+  max-width: 34rem;
+}
+
+.titleText {
+  font-size: clamp(1.6rem, 3vw, 2.75rem);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.captionText {
+  margin-top: 6px;
+  font-size: 1rem;
+  line-height: 1.42;
+  opacity: 0.92;
+}
+
+.controls {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arrowBtn {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  cursor: pointer;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+}
+
+.arrowBtn:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.arrowBtn:active {
+  transform: scale(0.94);
+}
+
+.arrowBtn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.progressRow {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+  position: relative;
+  height: 1px;
+  flex: 1;
+  background: color-mix(in srgb, currentColor 26%, transparent);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: currentColor;
+  transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.swapGrid {
+  display: grid;
+}
+
+.swapCell {
+  grid-area: 1 / 1;
+}
+
+.swapClip {
+  display: inline-block;
+  padding: 0.15em 0;
+  clip-path: inset(0 -0.3em);
+}
+
+.swapInner {
+  display: inline-block;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 640px) {
+  .giantWordWrap {
+    top: 50%;
+    font-size: clamp(5.5rem, 20vw, 20rem);
+  }
+
+  .cardSlot {
+    top: 50%;
+    width: clamp(220px, 24vw, 370px);
+    transform: translate(-50%, -54%);
+  }
+}
