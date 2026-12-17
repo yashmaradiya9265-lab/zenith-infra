@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-import type { WipaFeatureDetail } from "@/data/wipaFeaturesData";
+import { useEffect, useState } from "react";
+import type { ZenithPropertyDetail } from "@/data/zenithInfraData";
 import styles from "./FeatureDetailModal.module.css";
 
 type Props = {
-  feature: WipaFeatureDetail | null;
+  feature: ZenithPropertyDetail | null;
   totalCount: number;
   currentIndex: number;
   onClose: () => void;
@@ -21,6 +21,12 @@ export default function FeatureDetailModal({
   onNavigate,
   onOpenRoute,
 }: Props) {
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [autoTour, setAutoTour] = useState(true);
+  const [loanLakhs, setLoanLakhs] = useState(150); // ₹1.50 Cr default
+  const [ratePct, setRatePct] = useState(8.5);
+  const [tenureYrs, setTenureYrs] = useState(20);
+
   useEffect(() => {
     if (!feature) return;
     const prevOverflow = document.body.style.overflow;
@@ -46,9 +52,36 @@ export default function FeatureDetailModal({
     };
   }, [feature, currentIndex, totalCount, onClose, onNavigate]);
 
+  const galleryImages = feature
+    ? Array.from(new Set([feature.image, ...(feature.gallery ?? [])].filter(Boolean)))
+    : [];
+
+  useEffect(() => {
+    if (!feature || !autoTour || galleryImages.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActivePhotoIndex((prev) => (prev + 1) % galleryImages.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [feature, autoTour, galleryImages.length]);
+
   if (!feature) return null;
 
+  const safePhotoIdx = activePhotoIndex < galleryImages.length ? activePhotoIndex : 0;
+  const activePhoto = galleryImages[safePhotoIdx] ?? feature.image;
   const badgeTint = `color-mix(in oklab, ${feature.accent} 34%, transparent)`;
+
+  const principal = loanLakhs * 100000;
+  const monthlyRate = ratePct / 12 / 100;
+  const months = tenureYrs * 12;
+  const emi =
+    monthlyRate > 0
+      ? Math.round(
+          (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) /
+            (Math.pow(1 + monthlyRate, months) - 1)
+        )
+      : Math.round(principal / months);
+  const formatInr = (n: number) =>
+    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
   return (
     <div
@@ -88,12 +121,32 @@ export default function FeatureDetailModal({
           </div>
 
           <div className={styles.headerActions}>
+            {feature.brochureUrl ? (
+              <a
+                href={feature.brochureUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.ctaBtn}
+                style={{ textDecoration: "none", background: "#b8860b", color: "#ffffff" }}
+              >
+                Brochure PDF
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+            ) : null}
             <button
               type="button"
               className={styles.ctaBtn}
               onClick={() => onOpenRoute(feature.route)}
             >
-              Visit {feature.chef}
+              Book Visit · {feature.chef}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M7 17 17 7M9 7h8v8"
@@ -123,12 +176,79 @@ export default function FeatureDetailModal({
         </header>
 
         <div className={styles.body}>
-          {/* Left column: Workflow Flow Diagram + Metric Graph + Real-World Scenario */}
+          {/* Left column: Project Photo Gallery + Workflow + Metric Graph */}
           <div className={styles.col}>
+            <section className={styles.cardBox} aria-label="Project photo gallery">
+              <div className={styles.sectionHeader}>
+                <h3 className={styles.sectionTitle}>Project Photos &amp; Virtual Tour</h3>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span className={styles.sectionSub}>{galleryImages.length} Photos</span>
+                  {galleryImages.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setAutoTour((p) => !p)}
+                      style={{
+                        border: "1px solid #cbd5e1",
+                        background: autoTour ? "#0f172a" : "#ffffff",
+                        color: autoTour ? "#ffffff" : "#0f172a",
+                        padding: "4px 10px",
+                        borderRadius: "999px",
+                        fontSize: "11.5px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                      }}
+                    >
+                      {autoTour ? "360° Tour: On" : "Play 360° Tour"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activePhoto}
+                alt={feature.label ?? feature.title}
+                style={{
+                  width: "100%",
+                  height: "220px",
+                  objectFit: "cover",
+                  borderRadius: "14px",
+                  display: "block",
+                }}
+              />
+              {galleryImages.length > 1 ? (
+                <div style={{ display: "flex", gap: "8px", marginTop: "10px", overflowX: "auto", paddingBottom: "4px" }}>
+                  {galleryImages.map((imgUrl, idx) => (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActivePhotoIndex(idx)}
+                      style={{
+                        border: idx === safePhotoIdx ? `2px solid ${feature.accent}` : "2px solid transparent",
+                        padding: 0,
+                        borderRadius: "8px",
+                        overflow: "hidden",
+                        cursor: "pointer",
+                        flexShrink: 0,
+                        background: "transparent",
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imgUrl}
+                        alt=""
+                        style={{ width: "64px", height: "46px", objectFit: "cover", display: "block" }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+
             <section className={styles.cardBox} aria-label="Feature workflow diagram">
               <div className={styles.sectionHeader}>
                 <h3 className={styles.sectionTitle}>{feature.flowTitle}</h3>
-                <span className={styles.sectionSub}>End-to-End Platform Flow</span>
+                <span className={styles.sectionSub}>End-to-End Zenith Infra Process</span>
               </div>
 
               <div className={styles.flowGrid}>
@@ -172,7 +292,7 @@ export default function FeatureDetailModal({
             <section className={styles.cardBox} aria-label="Feature impact graph">
               <div className={styles.sectionHeader}>
                 <h3 className={styles.sectionTitle}>{feature.graphTitle}</h3>
-                <span className={styles.sectionSub}>Member Value Index</span>
+                <span className={styles.sectionSub}>Zenith Quality Index</span>
               </div>
 
               <div className={styles.graphWrap}>
@@ -200,11 +320,11 @@ export default function FeatureDetailModal({
             <section className={styles.cardBox} aria-label="Practice example">
               <div className={styles.sectionHeader}>
                 <h3 className={styles.sectionTitle}>In Practice</h3>
-                <span className={styles.sectionSub}>Real WIPA Member Scenario</span>
+                <span className={styles.sectionSub}>Real Client Scenario</span>
               </div>
               <div className={styles.useCaseGrid}>
                 <div className={styles.useCaseBlock}>
-                  <span className={styles.useCaseTag}>Member Need</span>
+                  <span className={styles.useCaseTag}>Client Need</span>
                   <p className={styles.useCaseText}>{feature.useCase.scenario}</p>
                 </div>
                 <div
@@ -213,7 +333,7 @@ export default function FeatureDetailModal({
                     background: `color-mix(in oklab, ${feature.accent} 14%, #ffffff)`,
                   }}
                 >
-                  <span className={styles.useCaseTag}>Platform Outcome</span>
+                  <span className={styles.useCaseTag}>Zenith Advantage</span>
                   <p className={styles.useCaseText}>{feature.useCase.outcome}</p>
                 </div>
               </div>
@@ -225,7 +345,7 @@ export default function FeatureDetailModal({
             <section className={styles.cardBox} aria-label="Key feature pointers">
               <div className={styles.sectionHeader}>
                 <h3 className={styles.sectionTitle}>How This Works For You</h3>
-                <span className={styles.sectionSub}>4 Key Takeaways</span>
+                <span className={styles.sectionSub}>4 Key Highlights</span>
               </div>
 
               <div className={styles.pointerList}>
@@ -246,8 +366,8 @@ export default function FeatureDetailModal({
             {feature.ingredients?.length ? (
               <section className={styles.cardBox} aria-label="Included capabilities">
                 <div className={styles.sectionHeader}>
-                  <h3 className={styles.sectionTitle}>Included Highlights</h3>
-                  <span className={styles.sectionSub}>Ready on Membership</span>
+                  <h3 className={styles.sectionTitle}>Key Specifications</h3>
+                  <span className={styles.sectionSub}>Included Standard</span>
                 </div>
                 <div className={styles.tagsRow}>
                   {feature.ingredients.map((item) => (
@@ -264,6 +384,68 @@ export default function FeatureDetailModal({
                 </div>
               </section>
             ) : null}
+
+            <section className={styles.cardBox} aria-label="Home loan EMI calculator">
+              <div className={styles.sectionHeader}>
+                <h3 className={styles.sectionTitle}>Home Loan EMI Estimator</h3>
+                <span className={styles.sectionSub}>Indicative INR</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12.5px", fontWeight: 600 }}>
+                  <span>Loan Amount: ₹{(loanLakhs / 100).toFixed(2)} Cr</span>
+                  <span>Rate: {ratePct.toFixed(1)}% · {tenureYrs} Yrs</span>
+                </div>
+                <input
+                  type="range"
+                  min={25}
+                  max={1000}
+                  step={25}
+                  value={loanLakhs}
+                  onChange={(e) => setLoanLakhs(Number(e.target.value))}
+                  aria-label="Loan amount in lakhs"
+                />
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <label style={{ fontSize: "11.5px", fontWeight: 600, color: "#475569", display: "flex", flexDirection: "column", gap: "4px" }}>
+                    Interest (% p.a.)
+                    <input
+                      type="number"
+                      min={6}
+                      max={15}
+                      step={0.1}
+                      value={ratePct}
+                      onChange={(e) => setRatePct(Math.max(1, Number(e.target.value) || 8.5))}
+                      style={{ padding: "6px 9px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                    />
+                  </label>
+                  <label style={{ fontSize: "11.5px", fontWeight: 600, color: "#475569", display: "flex", flexDirection: "column", gap: "4px" }}>
+                    Tenure (Years)
+                    <input
+                      type="number"
+                      min={5}
+                      max={30}
+                      step={1}
+                      value={tenureYrs}
+                      onChange={(e) => setTenureYrs(Math.min(30, Math.max(1, Number(e.target.value) || 20)))}
+                      style={{ padding: "6px 9px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "13px" }}
+                    />
+                  </label>
+                </div>
+                <div
+                  style={{
+                    marginTop: "4px",
+                    padding: "10px 14px",
+                    borderRadius: "12px",
+                    background: `color-mix(in oklab, ${feature.accent} 14%, #f8fafc)`,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "#334155" }}>Estimated Monthly EMI</span>
+                  <strong style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a" }}>{formatInr(emi)}/mo</strong>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -283,14 +465,14 @@ export default function FeatureDetailModal({
                   strokeLinejoin="round"
                 />
               </svg>
-              Previous feature
+              Previous project
             </button>
             <button
               type="button"
               className={styles.navBtn}
               onClick={() => onNavigate((currentIndex + 1) % totalCount)}
             >
-              Next feature
+              Next project
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="m9 18 6-6-6-6"
@@ -304,16 +486,16 @@ export default function FeatureDetailModal({
           </div>
 
           <span className={styles.progressText}>
-            Pillar {String(currentIndex + 1).padStart(2, "0")} of{" "}
+            Development {String(currentIndex + 1).padStart(2, "0")} of{" "}
             {String(totalCount).padStart(2, "0")} · Press Esc to return to orbit
           </span>
 
           <button
             type="button"
             className={styles.ctaBtn}
-            onClick={() => onOpenRoute("/plans")}
+            onClick={() => onOpenRoute(feature.route)}
           >
-            Join WIPA
+            Book Private Tour
           </button>
         </footer>
       </div>

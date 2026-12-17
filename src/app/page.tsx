@@ -1,16 +1,26 @@
 import FeaturesExperience from "@/components/FeaturesExperience";
+import { readCmsData } from "@/lib/cmsStore";
 import { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Features | Women's IP Alliance (WIPA)",
+  title: "Zenith Infra | Architectural Real Estate & Urban Developments",
   description:
-    "Explore the global features powering Women's IP Alliance — including 10-language messaging, 14 platform pillars, and the WIPA Resource Library.",
+    "Explore Zenith Infra's signature residential towers, Grade-A commercial hubs, waterfront villas, and sustainable urban infrastructure.",
 };
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ modal?: string }>;
+}) {
+  const [initialData, params] = await Promise.all([readCmsData(), searchParams]);
+  const initialModal = params.modal === "others" ? "others" : params.modal === "works" ? "works" : null;
+
   return (
     <main style={{ backgroundColor: "var(--bg-primary)", minHeight: "100vh" }}>
-      <FeaturesExperience />
+      <FeaturesExperience initialData={initialData} initialModal={initialModal} />
     </main>
   );
 }

@@ -18,15 +18,15 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 31%;
+  top: 58%;
   display: grid;
   transform: translateY(-50%);
   justify-items: center;
-  padding: 0.28em 0;
-  font-size: clamp(3.6rem, 20vw, 17.5rem);
-  line-height: 1.15;
+  padding: 0.2em 0;
+  font-size: clamp(2.6rem, 14vw, 6.5rem);
+  line-height: 1.1;
   font-weight: 700;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
   clip-path: inset(0 -50vw);
   pointer-events: none;
 }
@@ -42,9 +42,9 @@
 
 .cardSlot {
   position: absolute;
-  top: 54%;
+  top: 33%;
   left: 50%;
-  width: 56vw;
+  width: min(46vw, 190px);
   transform: translate(-50%, -50%);
   perspective: 1200px;
 }
@@ -76,7 +76,7 @@
   position: absolute;
   left: 5vw;
   right: 5vw;
-  bottom: 5vh;
+  bottom: max(20px, 3.5vh);
   z-index: 10;
 }
 
@@ -85,7 +85,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
+  gap: 14px;
 }
 
 .copyCol {
@@ -93,15 +93,15 @@
 }
 
 .titleText {
-  font-size: clamp(1.6rem, 3vw, 2.75rem);
-  line-height: 1.04;
+  font-size: clamp(1.35rem, 3vw, 2.75rem);
+  line-height: 1.06;
   font-weight: 700;
   letter-spacing: -0.035em;
 }
 
 .captionText {
   margin-top: 6px;
-  font-size: 1rem;
+  font-size: clamp(0.875rem, 1.4vw, 1rem);
   line-height: 1.42;
   opacity: 0.92;
 }
@@ -197,13 +197,13 @@
 
 @media (min-width: 640px) {
   .giantWordWrap {
-    top: 50%;
-    font-size: clamp(5.5rem, 20vw, 20rem);
+    top: 63%;
+    font-size: clamp(4.2rem, 12vw, 11rem);
   }
 
   .cardSlot {
-    top: 50%;
-    width: clamp(220px, 24vw, 370px);
-    transform: translate(-50%, -54%);
+    top: 36%;
+    width: clamp(190px, 20vw, 300px);
+    transform: translate(-50%, -50%);
   }
 }

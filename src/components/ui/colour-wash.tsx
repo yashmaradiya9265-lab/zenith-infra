@@ -10,6 +10,7 @@ export type WashSlide = {
   word: string;
   title: string;
   caption?: string;
+  address?: string;
   /** The background colour. */
   colour: string;
   /** The giant word's colour, also used for the text and controls. Keep it at 4.5:1 against colour or more. */
@@ -26,6 +27,8 @@ type Props = {
   controlledIndex?: number;
   /** Optional callback whenever the active slide changes (manual arrows/keys/swipe). */
   onIndexChange?: (index: number) => void;
+  /** Optional callback when the user clicks the active photo card or explore button. */
+  onSelectSlide?: (slide: WashSlide, index: number) => void;
   className?: string;
 };
 
@@ -56,6 +59,7 @@ export function ColourWash({
   duration = 1.1,
   controlledIndex,
   onIndexChange,
+  onSelectSlide,
   className = "",
 }: Props) {
   const host = useRef<HTMLElement>(null);
@@ -349,7 +353,12 @@ export function ColourWash({
         {word(index, false)}
       </div>
 
-      <div className={styles.cardSlot}>
+      <div
+        className={styles.cardSlot}
+        onClick={() => onSelectSlide?.(slide, index)}
+        style={{ cursor: onSelectSlide ? "pointer" : undefined }}
+        title={onSelectSlide ? `Explore ${slide.word} projects` : undefined}
+      >
         <div ref={card} className={styles.cardInner}>
           {prev && prev.index !== index && photo(prev.index, true)}
           {photo(index, false)}
@@ -359,14 +368,83 @@ export function ColourWash({
       <div className={styles.bottomBar}>
         <div className={styles.bottomRow}>
           <div className={styles.copyCol}>
+            <Swap index={index} prev={prev} delay={0}>
+              {(i) => (
+                <span
+                  style={{
+                    display: "inline-block",
+                    fontSize: "0.74rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.12em",
+                    textTransform: "uppercase",
+                    padding: "4px 10px",
+                    borderRadius: "999px",
+                    border: "1px solid color-mix(in srgb, currentColor 35%, transparent)",
+                    marginBottom: "8px",
+                    opacity: 0.92,
+                  }}
+                >
+                  {slides[i].word}
+                </span>
+              )}
+            </Swap>
             <Swap index={index} prev={prev} className={styles.titleText}>
               {(i) => slides[i].title}
             </Swap>
             <Swap index={index} prev={prev} delay={90} className={styles.captionText}>
               {(i) => slides[i].caption ?? ""}
             </Swap>
+            {slide.address ? (
+              <Swap index={index} prev={prev} delay={130}>
+                {(i) =>
+                  slides[i].address ? (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        marginTop: "8px",
+                        fontSize: "0.84rem",
+                        fontWeight: 600,
+                        opacity: 0.88,
+                      }}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M12 21s-6-5.3-6-10.5a6 6 0 1 1 12 0C18 15.7 12 21 12 21Z"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        />
+                        <circle cx="12" cy="10.5" r="2" fill="currentColor" />
+                      </svg>
+                      {slides[i].address}
+                    </span>
+                  ) : null
+                }
+              </Swap>
+            ) : null}
           </div>
           <div className={styles.controls}>
+            {onSelectSlide ? (
+              <button
+                type="button"
+                onClick={() => onSelectSlide(slide, index)}
+                style={{
+                  border: "1px solid color-mix(in srgb, currentColor 42%, transparent)",
+                  background: "color-mix(in srgb, currentColor 12%, transparent)",
+                  color: "inherit",
+                  padding: "10px 16px",
+                  borderRadius: "999px",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Explore {slide.word} Projects →
+              </button>
+            ) : null}
             {[-1, 1].map((d) => (
               <button
                 key={d}

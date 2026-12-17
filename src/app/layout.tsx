@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Features | Women's IP Alliance (WIPA)",
+  title: "Zenith Infra | Architectural Real Estate & Urban Developments",
   description:
-    "Explore the global features powering Women's IP Alliance — including 10-language messaging, 14 platform pillars, and the WIPA Resource Library.",
+    "Explore Zenith Infra's signature residential towers, Grade-A commercial hubs, waterfront villas, and sustainable urban infrastructure.",
 };
 
 export default function RootLayout({

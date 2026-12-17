@@ -1,9 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@200;400;500;600;700;800&display=swap");
 
 :root {
-  --bg-primary: #ffffff;
+  --bg-primary: #faf9f6;
   --text-heading: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #525d6f;
+  --accent-gold: #b8860b;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,4 +25,19 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(184, 134, 11, 0.22);
+  color: #0f172a;
+}
+
+.zenith-top-switcher {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .zenith-top-switcher {
+    display: flex;
+  }
 }

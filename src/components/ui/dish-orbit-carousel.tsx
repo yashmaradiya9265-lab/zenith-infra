@@ -116,10 +116,10 @@ export function arcPath(
 }
 
 export const ARC_REST = [
-  [50, 98],
-  [46, 124],
-  [60, 126],
-  [40, 100],
+  [52, 102],
+  [50, 108],
+  [54, 106],
+  [48, 104],
 ];
 export function arcRest(index: number): number[] {
   return ARC_REST[((index % ARC_REST.length) + ARC_REST.length) % ARC_REST.length];
@@ -130,7 +130,7 @@ export const ARC_SWEEP = [38, 146];
 const ORBIT_X = 292;
 const ORBIT_Y = -490;
 const ORBIT_R = 720;
-const SCROLL_PER_DISH = 0.85;
+const SCROLL_PER_DISH = 0.48;
 const SWING = 50;
 const ITEM = 128;
 const VISIBLE = 5;
@@ -165,19 +165,20 @@ const CSS =
   ".dsh-orbit{position:absolute;inset:0;transform-origin:70% -206.4%;visibility:hidden;will-change:transform}" +
   ".dsh-orbit>img{display:block;width:280px;height:280px;max-width:none;object-fit:cover;border-radius:50%;user-select:none;-webkit-user-drag:none;" +
   "filter:drop-shadow(0 18px 26px rgba(0,0,0,.2)) drop-shadow(0 4px 8px rgba(0,0,0,.12))}" +
-  ".dsh-head{position:absolute;left:420px;top:110px;width:420px;height:168px}" +
+  ".dsh-head{position:absolute;left:416px;top:110px;width:430px;height:168px;z-index:2}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
   ".dsh-eye{font-size:13.5px;font-weight:600;letter-spacing:.01em;margin:0 0 6px 2px}" +
   ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1.02;text-transform:uppercase;margin:0}" +
   ".dsh-t1{font-weight:200;letter-spacing:-.015em;margin-top:8px}" +
   ".dsh-t2{font-weight:800;letter-spacing:-.025em;margin-top:8px;color:color-mix(in oklab,var(--color-foreground) 86%,transparent)}" +
   ".dsh-acts{position:absolute;left:424px;top:308px;display:flex;gap:48px;font-size:13.5px;font-weight:500}" +
-  ".dsh-acts .dsh-btn{display:flex;align-items:center;gap:10px;padding:4px 0}" +
+  ".dsh-acts .dsh-btn{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;transition:background .25s ease,transform .2s ease}" +
+  ".dsh-acts .dsh-btn:hover{background:color-mix(in oklab,var(--color-foreground) 6%,transparent);transform:translateY(-1px)}" +
   ".dsh-acts .dsh-ico{width:14px;height:14px}" +
   ".dsh-acts .dsh-fill{fill:currentColor;stroke:none}" +
-  ".dsh-card{position:absolute;left:880px;top:114px;width:310px;padding:24px 26px 26px;border-radius:24px;" +
-  "background:color-mix(in oklab,var(--color-background) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);" +
-  "box-shadow:0 1px 0 color-mix(in oklab,var(--color-foreground) 6%,transparent) inset,0 22px 48px -24px rgba(0,0,0,.26)}" +
+  ".dsh-card{position:absolute;left:880px;top:114px;width:310px;padding:24px 26px 26px;border-radius:24px;border:1px solid color-mix(in oklab,var(--color-foreground) 8%,transparent);" +
+  "background:color-mix(in oklab,var(--color-background) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);" +
+  "box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 24px 52px -24px rgba(15,23,42,.24)}" +
   ".dsh-tabs{display:flex;justify-content:space-between;padding:0 12px 0 18px;font-size:13px;margin-bottom:22px}" +
   ".dsh-tab{color:var(--color-muted-foreground);font-weight:500;padding:4px 0}" +
   ".dsh-tab[aria-selected=true]{color:var(--color-foreground);font-weight:600}" +
@@ -217,7 +218,8 @@ const CSS =
   ".dsh-th span{font-size:10.5px;line-height:1.22;text-align:center;font-weight:500;color:color-mix(in oklab,var(--color-foreground) 78%,transparent);max-width:102px}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
-  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:14px 16px 18px}" +
+  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:68px 16px 24px}" +
+  ".dsh-aura,.dsh-ring,.dsh-accent-line{display:none}" +
   ".dsh-arc{width:200%;height:auto;left:-60%;top:-30px}" +
   ".dsh-top{position:relative;left:auto;top:auto;align-self:flex-end}" +
   ".dsh-pager{left:14px;top:150px}" +
@@ -424,8 +426,8 @@ export function DishOrbitCarousel({
         { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" },
         0.42
       )
-      .fromTo(b.t1, { clipPath: HIDE_1 }, { clipPath: SHOW, duration: 0.85, ease: "expo.out" }, 0.42)
-      .fromTo(b.t2, { clipPath: HIDE_2 }, { clipPath: SHOW, duration: 0.88, ease: "expo.out" }, 0.48);
+      .fromTo(b.t1, { autoAlpha: 0, x: 18, clipPath: SHOW }, { autoAlpha: 1, x: 0, clipPath: SHOW, duration: 0.48, ease: "expo.out", overwrite: "auto" }, 0.28)
+      .fromTo(b.t2, { autoAlpha: 0, x: -18, clipPath: SHOW }, { autoAlpha: 1, x: 0, clipPath: SHOW, duration: 0.52, ease: "expo.out", overwrite: "auto" }, 0.32);
     tl.to(a.body, { autoAlpha: 0, y: -8, duration: 0.36, ease: "power2.inOut" }, 0.02).set(
       b.body,
       { autoAlpha: 1, y: 0 },
@@ -477,8 +479,8 @@ export function DishOrbitCarousel({
       end: "bottom bottom",
       snap: {
         snapTo: 1 / steps,
-        duration: { min: 0.45, max: 1.0 },
-        delay: 0.12,
+        duration: { min: 0.25, max: 0.55 },
+        delay: 0.05,
         ease: "power3.out",
       },
       onUpdate: (self) => {
@@ -591,15 +593,86 @@ export function DishOrbitCarousel({
         {backdrop ? <div className="dsh-wash" /> : null}
 
         <div className="dsh-canvas">
-          <svg className="dsh-arc" viewBox="0 0 1240 620" aria-hidden="true">
-            <path ref={arcRef} style={{ opacity: 0.34 }} />
+          {/* Full-canvas architectural grid & ambient luxury backdrop */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              inset: "-10vh -10vw",
+              background: `
+                radial-gradient(60% 55% at 22% 32%, color-mix(in oklab, ${dish?.accent ?? "#d97706"} 16%, transparent) 0%, transparent 70%),
+                radial-gradient(50% 50% at 82% 72%, color-mix(in oklab, ${dish?.accent ?? "#d97706"} 11%, transparent) 0%, transparent 72%)
+              `,
+              transition: "background 800ms cubic-bezier(0.22, 1, 0.36, 1)",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundImage:
+                "linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px)",
+              backgroundSize: "64px 64px",
+              maskImage: "radial-gradient(ellipse 80% 75% at 50% 50%, #000 35%, transparent 100%)",
+              WebkitMaskImage: "radial-gradient(ellipse 80% 75% at 50% 50%, #000 35%, transparent 100%)",
+              pointerEvents: "none",
+            }}
+          />
+          {/* Architectural ambient aura & subtle blueprint rings around property */}
+          <div
+            className="dsh-aura"
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "46px",
+              top: "38px",
+              width: "380px",
+              height: "380px",
+              borderRadius: "50%",
+              background: `radial-gradient(circle, color-mix(in oklab, ${dish?.accent ?? "#d97706"} 22%, transparent) 0%, transparent 70%)`,
+              transition: "background 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            className="dsh-ring"
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "76px",
+              top: "68px",
+              width: "320px",
+              height: "320px",
+              borderRadius: "50%",
+              border: `1px solid color-mix(in oklab, ${dish?.accent ?? "#d97706"} 28%, transparent)`,
+              transition: "border-color 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            className="dsh-accent-line"
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "416px",
+              top: "286px",
+              width: "160px",
+              height: "2px",
+              borderRadius: "999px",
+              background: `linear-gradient(90deg, ${dish?.accent ?? "#d97706"}, transparent)`,
+              opacity: 0.7,
+              transition: "background 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+              pointerEvents: "none",
+            }}
+          />
+          <svg className="dsh-arc" viewBox="0 0 1240 620" aria-hidden="true" style={{ display: "none" }}>
+            <path ref={arcRef} />
           </svg>
 
           {showTopBar ? (
             <div className="dsh-top">
-              <button type="button" className="dsh-btn" aria-label="Search">
-                {Icon.search}
-              </button>
               <button type="button" className="dsh-btn" aria-label="Menu" onClick={() => onMenu?.()}>
                 {Icon.menu}
               </button>
@@ -774,12 +847,12 @@ export function DishOrbitCarousel({
                           }}
                         >
                           {Icon.bookmark}
-                          {liked[i] ? "Saved" : "Save feature"}
+                          {liked[i] ? "Shortlisted" : "Save property"}
                         </button>
                         <button
                           type="button"
                           className="dsh-btn dsh-meh"
-                          aria-label="Next feature"
+                          aria-label="Next property"
                           tabIndex={i === index ? 0 : -1}
                           onClick={() => step(1)}
                         >
